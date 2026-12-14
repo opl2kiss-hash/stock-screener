@@ -320,7 +320,12 @@ def screen_stock(symbol, config=None):
     # 判斷是否通過所有條件
     passed_count = sum(result["conditions"].values())
     result["passed_count"] = passed_count
-    result["passed"] = passed_count >= 3  # 至少通過3項
+    # 2026-12-14 依三年回測加入：14 日波動（ATR）須低於收盤 5%
+    prev_close = df['close'].shift()
+    tr = pd.concat([df['high'] - df['low'], (df['high'] - prev_close).abs(),
+                    (df['low'] - prev_close).abs()], axis=1).max(axis=1)
+    calm = tr.rolling(14).mean().iloc[-1] / df['close'].iloc[-1] < 0.05
+    result["passed"] = bool(passed_count >= 3 and calm)  # 至少通過3項且波動不過大
     
     return result
 
