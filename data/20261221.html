@@ -749,5 +749,43 @@ if(box===e||card)box.appendChild(svg(g));else e.after(svg(g))})}
 var st=document.createElement("style");st.textContent=".mini-k{display:inline-block;vertical-align:middle;margin-left:10px;background:"+(light?"transparent":"#0f1a2c")+";border-radius:4px;padding:1px;box-sizing:content-box}td.mini-td{padding-right:124px!important}td.mini-td>.mini-k{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}";document.head.appendChild(st);
 var q=0;function later(){if(!q){q=1;requestAnimationFrame(function(){q=0;add()})}}
 add();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})();</script><!--/SPARK-->
+
+<!--MASCORE--><script>(function(){var S={"6794":{"g":"B","s":65,"pull":false,"d17":15.8,"why":"多頭排列、MA17上彎、MACD多方、接近高點、波動小","n":"向榮生技"}},COL={A:"#16a34a",B:"#b7791f",C:"#6b7280"};
+function code(e){var m=/wantgoo\.com\/stock\/(?:etf\/)?([0-9A-Za-z]+)/.exec(e.getAttribute("href")||"")||/openChart\(['"]?([0-9A-Za-z]+)/.exec(e.getAttribute("onclick")||"");return m?m[1].toUpperCase():null}
+function el(t,cls,text){var e=document.createElement(t);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function badge(d){var b=el("span","ms-b","均"+d.g+" "+d.s+(d.pull?" ↩":""));b.style.background=COL[d.g];b.dataset.g=d.g;b.dataset.s=d.s;b.title="均線評分 "+d.s+"／100："+(d.why||"無符合條件")+"（距MA17 "+d.d17+"%）";return b}
+function add(){document.querySelectorAll('a[href*="wantgoo.com/stock/"],td.name-cell[onclick]').forEach(function(e){
+if(e.closest("#ms-panel"))return;var c=code(e),d=c&&S[c];if(!d)return;
+var card=e.classList.contains("card-link"),box=e.tagName==="TD"?e:card?(e.querySelector(".stock-name")||e):e.parentNode;
+if(box.querySelector(".ms-b"))return;if(box===e||card)box.appendChild(badge(d));else e.after(badge(d))})}
+function panel(){var keys=Object.keys(S).sort(function(a,b){return S[b].s-S[a].s||S[b].pull-S[a].pull||a.localeCompare(b)});
+var p=el("details");p.id="ms-panel";var n={A:0,B:0,C:0},pl=0;keys.forEach(function(k){n[S[k].g]++;if(S[k].pull)pl++});
+p.appendChild(el("summary",null,"均線評分（本頁個股）　A "+n.A+"｜B "+n.B+"｜C "+n.C+"｜↩量縮回踩 "+pl));
+p.appendChild(el("div","ms-note","A≥75、B 55–74、C<55。多頭排列25、量縮回踩MA17(±3%)20、MA17上彎10、MA95不下彎10、MACD多方10、接近高點10、波動小10、流動性5。代表條件符合程度，不是勝率。"));
+["A","B"].forEach(function(g){var list=keys.filter(function(k){return S[k].g===g});if(!list.length)return;var row=el("div","ms-row");
+var h=el("b",null,g+" 級");h.style.color=COL[g];row.appendChild(h);list.forEach(function(k){var a=el("a","ms-i",k+" "+S[k].n+" "+S[k].s+(S[k].pull?" ↩":""));
+a.href="https://www.wantgoo.com/stock/"+k+"/technical-chart";a.target="_blank";a.rel="noopener";a.title=S[k].why;row.appendChild(a)});p.appendChild(row)});
+var host=document.querySelector("main")||document.body,h1=host.querySelector("h1");if(h1&&h1.parentNode===host)h1.after(p);else host.prepend(p)}
+var on=false,btn;
+function key(tr){for(var i=0;i<tr.cells.length;i++){var b=tr.cells[i].querySelector(".ms-b");if(b&&b.closest("tr")===tr)return{g:b.dataset.g,s:+b.dataset.s}}return null}
+function order(){document.querySelectorAll("table").forEach(function(t){Array.prototype.forEach.call(t.tBodies,function(body){
+var groups=[];Array.prototype.forEach.call(body.rows,function(r){if(r.querySelector("th"))return;
+if(r.cells.length===1&&r.cells[0].colSpan>1&&groups.length){groups[groups.length-1].rows.push(r);return}
+if(r.msN==null)r.msN=r.sectionRowIndex;groups.push({rows:[r],k:key(r),n:r.msN})});
+if(!groups.some(function(x){return x.k}))return;
+var want=groups.slice().sort(function(a,b){if(!on)return a.n-b.n;if(!a.k||!b.k)return !a.k-!b.k||a.n-b.n;return a.k.g.localeCompare(b.k.g)||b.k.s-a.k.s||a.n-b.n});
+if(want.every(function(x,i){return x===groups[i]}))return;want.forEach(function(x){x.rows.forEach(function(r){body.appendChild(r)})})})})}
+function set(v){on=v;btn.className=v?"on":"";btn.textContent=v?"✓ 已依 ABC 排序（按此還原）":"依 ABC 排序";order()}
+function button(){var p=document.getElementById("ms-panel");btn=el("button");btn.id="ms-abc";btn.type="button";btn.onclick=function(){set(!on)};p.before(btn);set(false)}
+function yieldTo(e){if(!on||!e.target.closest)return;if(e.type==="click"?e.target.closest("th"):e.target.matches("select")){on=false;btn.className="";btn.textContent="依 ABC 排序";
+document.querySelectorAll("tr").forEach(function(r){r.msN=null})}}
+document.addEventListener("click",yieldTo,true);document.addEventListener("change",yieldTo,true);
+var st=el("style");st.textContent=".ms-b{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;color:#fff;font:700 11px/1.6 -apple-system,sans-serif;vertical-align:middle;white-space:nowrap;cursor:help}"
++"#ms-panel{margin:10px 0;padding:10px 14px;border:1px solid rgba(128,140,160,.45);border-radius:12px;font-size:13px;text-align:left}#ms-panel summary{cursor:pointer;font-weight:700}"
++"#ms-panel .ms-note{opacity:.7;font-size:12px;margin:6px 0}#ms-panel .ms-row{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;max-height:180px;overflow:auto}#ms-panel a.ms-i{color:inherit;text-decoration:underline;text-underline-offset:3px}"
++"#ms-abc{display:block;margin:10px 0 0;padding:6px 14px;border-radius:10px;border:1px solid #2563eb;background:transparent;color:inherit;cursor:pointer;font:700 13px -apple-system,sans-serif}#ms-abc.on{background:#2563eb;color:#fff}";
+document.head.appendChild(st);panel();button();
+var q=0;function later(){if(!q){q=1;requestAnimationFrame(function(){q=0;add();if(on)order()})}}
+add();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})();</script><!--/MASCORE-->
 </body>
 </html>

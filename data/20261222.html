@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>長線翻倍選股 — 20261222</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2530;
+    --accent: #f0b429;
+    --accent2: #e05c2f;
+    --green: #22d47a;
+    --red: #f05060;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --c1: #f0b429;
+    --c2: #7c6af5;
+    --c3: #22d47a;
+    --c4: #38bdf8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 背景紋理 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(240,180,41,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(56,189,248,0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+  /* Header */
+  header {
+    padding: 40px 0 30px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .logo-area {}
+
+  .logo-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent) 0%, #fff8e7 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .logo-sub {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 4px;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  .header-meta {
+    text-align: right;
+  }
+
+  .meta-date {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+
+  .meta-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 8px;
+    justify-content: flex-end;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 3px;
+  }
+
+  /* 篩選面板 */
+  .filter-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .filter-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .filter-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: all 0.2s;
+    font-size: 13px;
+    user-select: none;
+  }
+
+  .filter-checkbox:hover { border-color: var(--accent); background: rgba(240,180,41,0.05); }
+  .filter-checkbox.active { border-color: var(--accent); background: rgba(240,180,41,0.1); color: var(--accent); }
+
+  .filter-checkbox input { display: none; }
+
+  .cond-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .dot-c1 { background: var(--c1); }
+  .dot-c2 { background: var(--c2); }
+  .dot-c3 { background: var(--c3); }
+  .dot-c4 { background: var(--c4); }
+
+  .filter-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: 'Noto Sans TC', sans-serif;
+    cursor: pointer;
+    outline: none;
+    width: 100%;
+  }
+
+  .filter-select:focus { border-color: var(--accent); }
+
+  .filter-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: 'Noto Sans TC', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { background: #ffc947; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .result-count {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .result-count span {
+    color: var(--accent);
+    font-weight: 700;
+    font-family: 'Oswald', sans-serif;
+    font-size: 16px;
+  }
+
+  /* 股票格線 */
+  .stocks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  /* 股票卡片 */
+  .stock-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .stock-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .stock-card:hover {
+    border-color: rgba(240,180,41,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(240,180,41,0.1);
+  }
+
+  .stock-card:hover::before { opacity: 1; }
+
+  .stock-card.hidden { display: none; }
+
+  .card-link {
+    display: block;
+    padding: 20px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .stock-code {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .stock-name {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .stock-group {
+    display: inline-block;
+    font-size: 10px;
+    color: #79c0ff;
+    background: rgba(56,139,253,0.12);
+    border: 1px solid rgba(56,139,253,0.25);
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin-top: 5px;
+    letter-spacing: 0.5px;
+  }
+
+  .price-info { text-align: right; }
+
+  .price {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .change {
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  .change.positive { color: var(--red); }  /* 台股漲紅跌綠 */
+  .change.negative { color: var(--green); }
+
+  /* 分數進度條 */
+  .score-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .score-label {
+    position: absolute;
+    right: 0;
+    top: -18px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* 條件徽章 */
+  .badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    border: 1px solid;
+    opacity: 0.3;
+    transition: opacity 0.2s;
+  }
+
+  .badge.active { opacity: 1; }
+
+  .badge-c1 { color: var(--c1); border-color: var(--c1); background: rgba(240,180,41,0.08); }
+  .badge-c2 { color: var(--c2); border-color: var(--c2); background: rgba(124,106,245,0.08); }
+  .badge-c3 { color: var(--c3); border-color: var(--c3); background: rgba(34,212,122,0.08); }
+  .badge-c4 { color: var(--c4); border-color: var(--c4); background: rgba(56,189,248,0.08); }
+
+  /* 詳情 */
+  .details {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    min-height: 22px;
+  }
+
+  .detail-item {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* 查看按鈕 */
+  .view-btn {
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-align: right;
+    opacity: 0;
+    transform: translateX(-5px);
+    transition: all 0.2s;
+  }
+
+  .stock-card:hover .view-btn {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* 無結果 */
+  .no-result {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-size: 16px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+
+  /* 捲軸 */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .header-meta { text-align: left; }
+    .meta-stats { justify-content: flex-start; }
+    .stocks-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<!--MKT--><div style="background:#7f1d1d;color:#fecaca;padding:10px 16px;border-radius:8px;margin:0 0 12px;font-weight:700">🔴 0050 90.45，低於 60 日均線 100.49（2026-12-22）。大盤偏弱：回測顯示此時進場多半虧損，建議暫停新買進或減量。</div><!--/MKT-->
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo-area">
+        <div class="logo-title">長線翻倍選股</div>
+        <div class="logo-sub">Long-term Doubling Stock Screener</div>
+      </div>
+      <div class="header-meta">
+        <div class="meta-date">2026.12.22</div>
+        <div class="meta-stats">
+          <div class="stat-item">
+            <div class="stat-num" id="shown-count">1</div>
+            <div class="stat-label">篩出股票</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">1</div>
+            <div class="stat-label">全條件符合</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 篩選面板 -->
+  <div class="filter-panel">
+    <div class="filter-title">條件篩選</div>
+    <div class="filter-grid">
+      <div class="filter-group">
+        <div class="filter-label">必要條件（可多選）</div>
+        <div class="filter-row" style="flex-wrap:wrap; gap:8px;">
+          <label class="filter-checkbox" id="cb1">
+            <input type="checkbox" onchange="applyFilter()">
+            <span class="cond-dot dot-c1"></span>
+            漲停整理
+          </label>
+          <label class="filter-checkbox" id="cb2">
+            <input type="checkbox" onchange="applyFilter()">
+            <span class="cond-dot dot-c2"></span>
+            跳空缺口
+          </label>
+          <label class="filter-checkbox" id="cb3">
+            <input type="checkbox" onchange="applyFilter()">
+            <span class="cond-dot dot-c3"></span>
+            新高+紅K
+          </label>
+          <label class="filter-checkbox" id="cb4">
+            <input type="checkbox" onchange="applyFilter()">
+            <span class="cond-dot dot-c4"></span>
+            量能增加
+          </label>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">最低通過條件數</div>
+        <select class="filter-select" id="min-score" onchange="applyFilter()">
+          <option value="1">1 項以上</option>
+          <option value="2">2 項以上</option>
+          <option value="3" selected>3 項以上</option>
+          <option value="4">全部 4 項</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">排序方式</div>
+        <select class="filter-select" id="sort-by" onchange="applyFilter()">
+          <option value="score">條件分數（高→低）</option>
+          <option value="change-up">漲幅（高→低）</option>
+          <option value="change-down">跌幅（低→高）</option>
+          <option value="price-up">股價（高→低）</option>
+          <option value="price-down">股價（低→高）</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-primary" onclick="applyFilter()">套用篩選</button>
+      <button class="btn btn-ghost" onclick="resetFilter()">重置</button>
+      <div class="result-count">顯示 <span id="shown-count2">1</span> 檔</div>
+    </div>
+  </div>
+
+  <!-- 股票清單 -->
+  <div class="stocks-grid" id="stocks-grid">
+    
+        <div class="stock-card" data-live-id="6794" data-c1="true" 
+             data-c2="true"
+             data-c3="true"
+             data-c4="true"
+             data-score="4">
+            <a href="https://www.wantgoo.com/stock/6794/technical-chart" target="_blank" class="card-link">
+                <div class="card-header">
+                    <div class="stock-info">
+                        <div class="stock-code">6794</div>
+                        <div class="stock-name">向榮生技</div>
+                        <div class="stock-group">生技醫療業</div>
+                    </div>
+                    <div class="price-info">
+                        <div class="price">83.8</div>
+                        <div class="change positive">+1.09%</div>
+                        <div class="screen-close" style="font-size:11px;opacity:.65">選股收盤 83.8</div>
+                    </div>
+                </div>
+                <div class="score-bar">
+                    <div class="score-fill" style="width:100.0%"></div>
+                    <span class="score-label">4/4 條件</span>
+                </div>
+                <div class="badges"><span class="badge badge-c1 active">漲停</span><span class="badge badge-c2 active">跳空</span><span class="badge badge-c3 active">新高+紅K</span><span class="badge badge-c4 active">量增</span></div>
+                <div class="details"><span class="detail-item">漲停：2026-11-17（25日前）</span><span class="detail-item">跳空：2026-11-24（漲停後第5日）</span><span class="detail-item">連紅：3根</span><span class="detail-item">量比：4.07x</span></div>
+                <div class="view-btn">查看技術圖 →</div>
+            </a>
+        </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    長線翻倍選股系統 · 資料來源：Yahoo Finance · 僅供參考，不構成投資建議
+  </div>
+</footer>
+
+<script>
+  function applyFilter() {
+    const c1 = document.querySelector('#cb1 input').checked;
+    const c2 = document.querySelector('#cb2 input').checked;
+    const c3 = document.querySelector('#cb3 input').checked;
+    const c4 = document.querySelector('#cb4 input').checked;
+    const minScore = parseInt(document.getElementById('min-score').value);
+    const sortBy = document.getElementById('sort-by').value;
+    
+    // 更新 checkbox 樣式
+    ['cb1','cb2','cb3','cb4'].forEach(id => {
+      const label = document.getElementById(id);
+      label.classList.toggle('active', label.querySelector('input').checked);
+    });
+    
+    const cards = Array.from(document.querySelectorAll('.stock-card'));
+    let visible = [];
+    
+    cards.forEach(card => {
+      const dc1 = card.dataset.c1 === 'true';
+      const dc2 = card.dataset.c2 === 'true';
+      const dc3 = card.dataset.c3 === 'true';
+      const dc4 = card.dataset.c4 === 'true';
+      const score = parseInt(card.dataset.score);
+      
+      let show = score >= minScore;
+      if (c1 && !dc1) show = false;
+      if (c2 && !dc2) show = false;
+      if (c3 && !dc3) show = false;
+      if (c4 && !dc4) show = false;
+      
+      card.classList.toggle('hidden', !show);
+      if (show) visible.push(card);
+    });
+    
+    // 排序
+    const grid = document.getElementById('stocks-grid');
+    visible.sort((a, b) => {
+      if (sortBy === 'score') return parseInt(b.dataset.score) - parseInt(a.dataset.score);
+      if (sortBy === 'change-up') return parseFloat(b.dataset.change||0) - parseFloat(a.dataset.change||0);
+      if (sortBy === 'change-down') return parseFloat(a.dataset.change||0) - parseFloat(b.dataset.change||0);
+      if (sortBy === 'price-up') return parseFloat(b.dataset.price||0) - parseFloat(a.dataset.price||0);
+      if (sortBy === 'price-down') return parseFloat(a.dataset.price||0) - parseFloat(b.dataset.price||0);
+      return 0;
+    });
+    
+    visible.forEach(card => grid.appendChild(card));
+    
+    const shownCount = visible.length;
+    document.getElementById('shown-count').textContent = shownCount;
+    document.getElementById('shown-count2').textContent = shownCount;
+  }
+  
+  function resetFilter() {
+    document.querySelectorAll('.filter-checkbox input').forEach(cb => cb.checked = false);
+    document.querySelectorAll('.filter-checkbox').forEach(lb => lb.classList.remove('active'));
+    document.getElementById('min-score').value = '3';
+    document.getElementById('sort-by').value = 'score';
+    applyFilter();
+  }
+  
+  // 把 data 屬性補完
+  document.querySelectorAll('.stock-card').forEach(card => {
+    const priceEl = card.querySelector('.price');
+    const changeEl = card.querySelector('.change');
+    if (priceEl) card.dataset.price = priceEl.textContent;
+    if (changeEl) {
+      const t = changeEl.textContent.replace('%','').replace('+','');
+      card.dataset.change = t;
+    }
+  });
+</script>
+<script type="application/json" id="result-data">[{"symbol": "6794", "name": "向榮生技"}]</script>
+<script>
+// 即時報價：盤中每 10 秒向本機報價服務更新；連不上時保留選股日收盤價
+(function () {
+  if (location.protocol === 'file:' && location.pathname.includes('/data/')) {
+    const s = document.createElement('script');
+    s.src = 'http://127.0.0.1:8765/api/ping.js';
+    s.onload = () => location.replace('http://127.0.0.1:8765/changxian/' + location.pathname.split('/').pop());
+    document.head.appendChild(s);
+  }
+  const items = [...document.querySelectorAll('[data-live-id]')];
+  if (!items.length) return;
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99;padding:6px 10px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff;font-size:12px';
+  document.body.appendChild(bar);
+  const inHours = () => {
+    const n = new Date(), m = n.getHours() * 60 + n.getMinutes();
+    return n.getDay() >= 1 && n.getDay() <= 5 && m >= 540 && m <= 815;
+  };
+  function applyQuote(card, price, pct) {
+    const priceEl = card.querySelector('.price'), changeEl = card.querySelector('.change');
+    if (priceEl) priceEl.textContent = price;
+    if (changeEl) {
+      changeEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+      changeEl.classList.toggle('positive', pct >= 0);
+      changeEl.classList.toggle('negative', pct < 0);
+    }
+    card.dataset.price = price;
+    card.dataset.change = pct.toFixed(2);
+  }
+  async function refresh() {
+    try {
+      const ids = [...new Set(items.map(e => e.dataset.liveId))].join(',');
+      const r = await fetch('http://127.0.0.1:8765/api/quotes?stocks=' + encodeURIComponent(ids), {cache: 'no-store'});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'quote error');
+      const quotes = {};
+      (j.msgArray || []).forEach(q => { if (q && q.c) quotes[q.c] = q; });
+      let n = 0, stamp = '';
+      items.forEach(e => {
+        const q = quotes[e.dataset.liveId];
+        if (!q) return;
+        const p = parseFloat(q.z) > 0 ? parseFloat(q.z) : parseFloat(q.pz);
+        const y = parseFloat(q.y);
+        if (!(p > 0) || !(y > 0)) return;
+        applyQuote(e, p, (p - y) / y * 100);
+        n++;
+        if (q.d && q.t) { const s = q.d.slice(4, 6) + '/' + q.d.slice(6, 8) + ' ' + q.t; if (s > stamp) stamp = s; }
+      });
+      bar.textContent = '即時報價 ' + stamp + '（' + n + '/' + items.length + ' 檔）';
+    } catch (e) {
+      bar.textContent = '本機報價服務未連線，顯示選股日收盤價';
+    }
+  }
+  refresh();
+  setInterval(() => { if (inHours()) refresh(); }, 10000);
+})();
+</script>
+
+<!--MASCORE--><script>(function(){var S={"6794":{"g":"A","s":75,"pull":false,"d17":15.4,"why":"多頭排列、MA17上彎、MA95不下彎、MACD多方、接近高點、波動小","n":"向榮生技"}},COL={A:"#16a34a",B:"#b7791f",C:"#6b7280"};
+function code(e){var m=/wantgoo\.com\/stock\/(?:etf\/)?([0-9A-Za-z]+)/.exec(e.getAttribute("href")||"")||/openChart\(['"]?([0-9A-Za-z]+)/.exec(e.getAttribute("onclick")||"");return m?m[1].toUpperCase():null}
+function el(t,cls,text){var e=document.createElement(t);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function badge(d){var b=el("span","ms-b","均"+d.g+" "+d.s+(d.pull?" ↩":""));b.style.background=COL[d.g];b.dataset.g=d.g;b.dataset.s=d.s;b.title="均線評分 "+d.s+"／100："+(d.why||"無符合條件")+"（距MA17 "+d.d17+"%）";return b}
+function add(){document.querySelectorAll('a[href*="wantgoo.com/stock/"],td.name-cell[onclick]').forEach(function(e){
+if(e.closest("#ms-panel"))return;var c=code(e),d=c&&S[c];if(!d)return;
+var card=e.classList.contains("card-link"),box=e.tagName==="TD"?e:card?(e.querySelector(".stock-name")||e):e.parentNode;
+if(box.querySelector(".ms-b"))return;if(box===e||card)box.appendChild(badge(d));else e.after(badge(d))})}
+function panel(){var keys=Object.keys(S).sort(function(a,b){return S[b].s-S[a].s||S[b].pull-S[a].pull||a.localeCompare(b)});
+var p=el("details");p.id="ms-panel";var n={A:0,B:0,C:0},pl=0;keys.forEach(function(k){n[S[k].g]++;if(S[k].pull)pl++});
+p.appendChild(el("summary",null,"均線評分（本頁個股）　A "+n.A+"｜B "+n.B+"｜C "+n.C+"｜↩量縮回踩 "+pl));
+p.appendChild(el("div","ms-note","A≥75、B 55–74、C<55。多頭排列25、量縮回踩MA17(±3%)20、MA17上彎10、MA95不下彎10、MACD多方10、接近高點10、波動小10、流動性5。代表條件符合程度，不是勝率。"));
+["A","B"].forEach(function(g){var list=keys.filter(function(k){return S[k].g===g});if(!list.length)return;var row=el("div","ms-row");
+var h=el("b",null,g+" 級");h.style.color=COL[g];row.appendChild(h);list.forEach(function(k){var a=el("a","ms-i",k+" "+S[k].n+" "+S[k].s+(S[k].pull?" ↩":""));
+a.href="https://www.wantgoo.com/stock/"+k+"/technical-chart";a.target="_blank";a.rel="noopener";a.title=S[k].why;row.appendChild(a)});p.appendChild(row)});
+var host=document.querySelector("main")||document.body,h1=host.querySelector("h1");if(h1&&h1.parentNode===host)h1.after(p);else host.prepend(p)}
+var on=false,btn;
+function key(tr){for(var i=0;i<tr.cells.length;i++){var b=tr.cells[i].querySelector(".ms-b");if(b&&b.closest("tr")===tr)return{g:b.dataset.g,s:+b.dataset.s}}return null}
+function order(){document.querySelectorAll("table").forEach(function(t){Array.prototype.forEach.call(t.tBodies,function(body){
+var groups=[];Array.prototype.forEach.call(body.rows,function(r){if(r.querySelector("th"))return;
+if(r.cells.length===1&&r.cells[0].colSpan>1&&groups.length){groups[groups.length-1].rows.push(r);return}
+if(r.msN==null)r.msN=r.sectionRowIndex;groups.push({rows:[r],k:key(r),n:r.msN})});
+if(!groups.some(function(x){return x.k}))return;
+var want=groups.slice().sort(function(a,b){if(!on)return a.n-b.n;if(!a.k||!b.k)return !a.k-!b.k||a.n-b.n;return a.k.g.localeCompare(b.k.g)||b.k.s-a.k.s||a.n-b.n});
+if(want.every(function(x,i){return x===groups[i]}))return;want.forEach(function(x){x.rows.forEach(function(r){body.appendChild(r)})})})})}
+function set(v){on=v;btn.className=v?"on":"";btn.textContent=v?"✓ 已依 ABC 排序（按此還原）":"依 ABC 排序";order()}
+function button(){var p=document.getElementById("ms-panel");btn=el("button");btn.id="ms-abc";btn.type="button";btn.onclick=function(){set(!on)};p.before(btn);set(false)}
+function yieldTo(e){if(!on||!e.target.closest)return;if(e.type==="click"?e.target.closest("th"):e.target.matches("select")){on=false;btn.className="";btn.textContent="依 ABC 排序";
+document.querySelectorAll("tr").forEach(function(r){r.msN=null})}}
+document.addEventListener("click",yieldTo,true);document.addEventListener("change",yieldTo,true);
+var st=el("style");st.textContent=".ms-b{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;color:#fff;font:700 11px/1.6 -apple-system,sans-serif;vertical-align:middle;white-space:nowrap;cursor:help}"
++"#ms-panel{margin:10px 0;padding:10px 14px;border:1px solid rgba(128,140,160,.45);border-radius:12px;font-size:13px;text-align:left}#ms-panel summary{cursor:pointer;font-weight:700}"
++"#ms-panel .ms-note{opacity:.7;font-size:12px;margin:6px 0}#ms-panel .ms-row{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;max-height:180px;overflow:auto}#ms-panel a.ms-i{color:inherit;text-decoration:underline;text-underline-offset:3px}"
++"#ms-abc{display:block;margin:10px 0 0;padding:6px 14px;border-radius:10px;border:1px solid #2563eb;background:transparent;color:inherit;cursor:pointer;font:700 13px -apple-system,sans-serif}#ms-abc.on{background:#2563eb;color:#fff}";
+document.head.appendChild(st);panel();button();
+var q=0;function later(){if(!q){q=1;requestAnimationFrame(function(){q=0;add();if(on)order()})}}
+add();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})();</script><!--/MASCORE-->
+
+<!--SPARK--><script>(function(){var D={"6794":[[56,46,41,41,48,76,61,50,42,40,35,29,28,28,30,28,25,27,25,26,25,25,23,22,7,8,9,4,7,4,6,4,11,19,52,32,14,9,7,22,0,10,11,29,39,37,41,34,34,18,15,33,32,43,42,48,42,78,96,100],[59,58,57,56,56,57,58,57,55,54,52,50,48,46,45,43,41,39,38,37,36,35,32,30,27,25,23,22,20,19,18,16,15,15,16,17,16,15,14,14,13,13,13,14,16,18,20,22,24,24,24,23,23,24,26,29,30,34,39,45],[70,69,69,68,68,68,68,67,67,67,66,66,65,65,64,63,63,62,61,60,60,59,58,58,57,56,55,55,54,53,52,52,51,51,50,50,49,48,48,47,46,45,44,43,43,43,42,42,42,41,41,40,40,39,39,39,39,39,39,40]]},NS="http://www.w3.org/2000/svg",bg=(getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g)||[0,0,0]).map(Number),light=(bg.length<4||bg[3]>0)&&bg[0]+bg[1]+bg[2]>400;
+function svg(g){var s=document.createElementNS(NS,"svg"),W=104,H=30,n=g[0].length-1;
+s.setAttribute("width",W);s.setAttribute("height",H);s.setAttribute("viewBox","0 0 "+W+" "+H);s.setAttribute("class","mini-k");s.setAttribute("role","img");
+s.setAttribute("aria-label","近60日走勢");var t=document.createElementNS(NS,"title");t.textContent="近60日：股價（"+(light?"黑":"白")+"）、MA17（橘）、MA95（藍）";s.appendChild(t);
+[[2,"#4b8ff0"],[1,"#f0a020"],[0,light?"#1d2733":"#e5edf8"]].forEach(function(p){var l=document.createElementNS(NS,"polyline"),a=[];
+g[p[0]].forEach(function(v,j){if(v!==null)a.push((1+j/n*(W-2)).toFixed(1)+","+(H-2-v/100*(H-4)).toFixed(1))});
+l.setAttribute("points",a.join(" "));l.setAttribute("fill","none");l.setAttribute("stroke",p[1]);l.setAttribute("stroke-width","1.4");s.appendChild(l)});return s}
+function code(e){var m=/wantgoo\.com\/stock\/(?:etf\/)?([0-9A-Za-z]+)/.exec(e.getAttribute("href")||"")||/openChart\(['"]?([0-9A-Za-z]+)/.exec(e.getAttribute("onclick")||"");return m?m[1].toUpperCase():null}
+function add(){document.querySelectorAll('a[href*="wantgoo.com/stock/"],td.name-cell[onclick]').forEach(function(e){
+var c=code(e),g=c&&D[c];if(!g)return;
+var card=e.classList.contains("card-link"),box=e.tagName==="TD"?e:card?(e.querySelector(".stock-name")||e):e.parentNode;
+if(box.querySelector(".mini-k"))return;
+if(box.tagName==="TD"){box.classList.add("mini-td");if(getComputedStyle(box).position==="static")box.style.position="relative"}else if(card)box.style.whiteSpace="nowrap";
+if(box===e||card)box.appendChild(svg(g));else e.after(svg(g))})}
+var st=document.createElement("style");st.textContent=".mini-k{display:inline-block;vertical-align:middle;margin-left:10px;background:"+(light?"transparent":"#0f1a2c")+";border-radius:4px;padding:1px;box-sizing:content-box}td.mini-td{padding-right:124px!important}td.mini-td>.mini-k{position:absolute;right:8px;top:50%;transform:translateY(-50%);margin:0}";document.head.appendChild(st);
+var q=0;function later(){if(!q){q=1;requestAnimationFrame(function(){q=0;add()})}}
+add();new MutationObserver(later).observe(document.body,{childList:true,subtree:true})})();</script><!--/SPARK-->
+</body>
+</html>
